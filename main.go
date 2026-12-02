@@ -19,7 +19,13 @@ import (
 )
 
 func main() {
-	os.Exit(run(os.Args[1:], os.Stderr))
+	args, ok := applicationArgs(os.Args[1:])
+	if !ok {
+		fmt.Fprintln(os.Stderr, "fixed Dev redirect accepts no arguments")
+		os.Exit(2)
+		return
+	}
+	os.Exit(run(args, os.Stderr))
 }
 
 // run parses the command line and returns the process exit code: 0
@@ -72,7 +78,7 @@ func run(args []string, stderr io.Writer) int {
 func newServer(addr string, h http.Handler) *http.Server {
 	return &http.Server{
 		Addr:    addr,
-		Handler: h,
+		Handler: applicationHandler(h),
 		// net/http would otherwise answer "OPTIONS *" with 200 before
 		// the handler runs. Disabling that lets the router answer it
 		// with 405 like other non-GET/HEAD requests admitted by net/http.
